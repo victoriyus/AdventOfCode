@@ -7,7 +7,7 @@ import "core:strings"
 
 main :: proc() {
 
-	data, ok := os.read_entire_file("input.txt", context.allocator)
+	data, ok := os.read_entire_file("../input.txt", context.allocator)
 	nums := make(map[int]int)
 	defer delete(nums)
 
@@ -38,28 +38,38 @@ main :: proc() {
 
 	}
 
-	fmt.println(calculate_modes_product(nums))
+	fmt.println(calculate_lowest_modes_product(nums))
 
 }
 
-calculate_modes_product :: proc(nums_map: map[int]int) -> int {
+calculate_lowest_modes_product :: proc(nums_map: map[int]int) -> int {
 
 	modes: [3][2]int
+	count := 0
 
 	for key, value in nums_map {
 
-		if value > modes[0][1] {
+		modes[count] = {key, value}
+		count += 1
+
+		if count == 3 do break
+
+	}
+
+	for key, value in nums_map {
+
+		if value < modes[0][1] {
 
 			modes[2] = modes[1]
 			modes[1] = modes[0]
 			modes[0] = {key, value}
 
-		} else if value > modes[1][1] {
+		} else if value < modes[1][1] {
 
 			modes[2] = modes[1]
 			modes[1] = {key, value}
 
-		} else if value > modes[2][1] {
+		} else if value < modes[2][1] {
 
 			modes[2] = {key, value}
 

@@ -6,6 +6,7 @@ import "core:strings"
 
 main :: proc() {
 
+
 	COLOURS := make(map[rune]int)
 	defer delete(COLOURS)
 
@@ -16,8 +17,7 @@ main :: proc() {
 	COLOURS['b'] = 4
 	COLOURS['v'] = 5
 
-
-	data, ok := os.read_entire_file("input.txt", context.allocator)
+	data, ok := os.read_entire_file("../input.txt", context.allocator)
 
 	if ok != nil {
 
@@ -29,6 +29,8 @@ main :: proc() {
 
 	text := string(data)
 
+	occurrences := make(map[rune]int)
+	defer delete(occurrences)
 
 	current := 'r'
 	total := 0
@@ -39,6 +41,14 @@ main :: proc() {
 		trimmed := strings.trim_space(line)
 
 		for char in trimmed {
+
+			occurrences[char] += 1
+
+		}
+
+		sorted: string = parse_occurrences(occurrences)
+
+		for char in sorted {
 
 			if char == current {
 
@@ -59,8 +69,29 @@ main :: proc() {
 		fmt.println("Total: ", total)
 		total = 0
 		current = 'r'
+		occurrences = nil
 
 
 	}
+
+}
+
+parse_occurrences :: proc(occurrences: map[rune]int) -> string {
+
+	order: [6]rune = {'r', 'v', 'b', 'g', 'y', 'o'}
+
+	return_string := strings.builder_make()
+
+	for char in order {
+
+		for i in 0 ..< occurrences[char] {
+
+			strings.write_rune(&return_string, char)
+
+		}
+
+	}
+
+	return strings.to_string(return_string)
 
 }
